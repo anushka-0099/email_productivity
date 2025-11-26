@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('inbox') }}">Inbox</a></li>
+                <li class="breadcrumb-item active">AI Assistant</li>
+            </ol>
+        </nav>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-robot"></i> AI Email Assistant</h4>
+            </div>
+            <div class="card-body">
+                <!-- Chat Messages -->
+                <div id="chat-messages" class="chat-messages mb-3">
+                    <div class="alert alert-info">
+                        <strong><i class="fas fa-robot"></i> Assistant:</strong> 
+                        Hello! I'm your email productivity assistant. I can help you manage your inbox, 
+                        prioritize emails, draft responses, and provide email management tips. 
+                        How can I assist you today?
+                    </div>
+                </div>
+                
+                <!-- Chat Input -->
+                <div class="input-group">
+                    <input type="text" id="chat-input" class="form-control" 
+                           placeholder="Ask about your emails, prioritization, or management tips..."
+                           onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+                
+                <div class="mt-2 text-center">
+                    <small class="text-muted">
+                        Try: "What are my urgent emails?" or "Help me prioritize today's tasks"
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-bolt"></i> Quick Questions</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <button class="btn btn-outline-primary btn-sm w-100" onclick="quickQuestion('What are my most urgent emails?')">
+                            Show Urgent Emails
+                        </button>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <button class="btn btn-outline-info btn-sm w-100" onclick="quickQuestion('What action items do I have?')">
+                            List Action Items
+                        </button>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <button class="btn btn-outline-success btn-sm w-100" onclick="quickQuestion('Help me draft a professional reply')">
+                            Drafting Help
+                        </button>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <button class="btn btn-outline-warning btn-sm w-100" onclick="quickQuestion('How should I prioritize my inbox?')">
+                            Prioritization Tips
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Inbox Stats</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center" id="chat-stats">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <small class="text-muted ms-2">Loading stats...</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tips & Instructions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-lightbulb"></i> What I Can Help With</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-sort text-primary"></i> Prioritization</h6>
+                        <ul class="small text-muted">
+                            <li>Identify urgent emails</li>
+                            <li>Sort by importance</li>
+                            <li>Time management tips</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-reply text-success"></i> Responses</h6>
+                        <ul class="small text-muted">
+                            <li>Draft professional replies</li>
+                            <li>Email templates</li>
+                            <li>Tone adjustment</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-tasks text-info"></i> Organization</h6>
+                        <ul class="small text-muted">
+                            <li>Action item extraction</li>
+                            <li>Categorization help</li>
+                            <li>Workflow optimization</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

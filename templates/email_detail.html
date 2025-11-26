@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('inbox') }}">Inbox</a></li>
+                <li class="breadcrumb-item active">Email Details</li>
+            </ol>
+        </nav>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">{{ email.subject }}</h4>
+                <div class="btn-group">
+                    <button class="btn btn-primary btn-sm" 
+                            onclick="categorizeEmail({{ email.id }})"
+                            {{ 'disabled' if not gemini_available }}>
+                        <i class="fas fa-tag"></i> Categorize
+                    </button>
+                    <button class="btn btn-info btn-sm" 
+                            onclick="extractActions({{ email.id }})"
+                            {{ 'disabled' if not gemini_available }}>
+                        <i class="fas fa-tasks"></i> Extract Actions
+                    </button>
+                    <button class="btn btn-success btn-sm" 
+                            onclick="draftReply({{ email.id }})"
+                            {{ 'disabled' if not gemini_available }}>
+                        <i class="fas fa-reply"></i> Draft Reply
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <!-- Email Metadata -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td width="100px"><strong>From:</strong></td>
+                                <td>{{ email.sender }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date:</strong></td>
+                                <td>{{ email.received_date }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td>
+                                    {% if email.read_status %}
+                                    <span class="badge bg-success">Read</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Unread</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td width="100px"><strong>Category:</strong></td>
+                                <td>
+                                    {% if email.category and email.category != 'None' %}
+                                        {% set category_parts = email.category.split('|') %}
+                                        {% set category_name = category_parts[0] %}
+                                        {% set confidence = category_parts[1] if category_parts|length > 1 else '100%' %}
+                                        
+                                        <span class="badge bg-{{ 'danger' if 'Urgent' in category_name else 'warning' if 'Important' in category_name else 'info' if 'Work' in category_name else 'secondary' }}">
+                                            {{ category_name }} ({{ confidence }})
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark">Not categorized</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Priority:</strong></td>
+                                <td>{{ email.priority or 'Not set' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Email Body -->
+                <div class="email-body mb-4 p-4 bg-light rounded">
+                    <h6 class="text-muted mb-3">MESSAGE CONTENT:</h6>
+                    <div class="email-content">
+                        {{ email.body | replace('\n', '<br>') | safe }}
+                    </div>
+                </div>
+
+                <!-- Action Items -->
+                {% if email.action_items and email.action_items != 'null' and email.action_items != '["No clear action items identified"]' %}
+                <div class="action-items mb-4">
+                    <h5 class="d-flex align-items-center">
+                        <i class="fas fa-check-circle text-success me-2"></i> 
+                        Action Items
+                        <span class="badge bg-primary ms-2">{{ (email.action_items | fromjson) | length }}</span>
+                    </h5>
+                    <div class="list-group">
+                        {% for item in (email.action_items | fromjson) %}
+                        <div class="list-group-item action-item">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-arrow-right text-primary me-3"></i>
+                                <div class="flex-grow-1">{{ item }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Drafted Reply -->
+                {% if email.auto_reply_draft and email.auto_reply_draft != 'None' %}
+                <div class="reply-draft mb-4">
+                    <h5 class="d-flex align-items-center">
+                        <i class="fas fa-reply text-info me-2"></i> 
+                        Drafted Reply
+                    </h5>
+                    <div class="p-3 bg-info bg-opacity-10 rounded border">
+                        <div class="reply-content">
+                            {{ email.auto_reply_draft | replace('\n', '<br>') | safe }}
+                        </div>
+                        <div class="mt-3 text-end">
+                            <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard('{{ email.auto_reply_draft | replace("\'", "\\'") | replace("\n", "\\n") }}')">
+                                <i class="fas fa-copy"></i> Copy to Clipboard
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- AI Actions Card -->
+        {% if gemini_available %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-robot"></i> AI Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-primary w-100 mb-2" onclick="categorizeEmail({{ email.id }})">
+                            <i class="fas fa-tag"></i><br>
+                            <small>Categorize Email</small>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-info w-100 mb-2" onclick="extractActions({{ email.id }})">
+                            <i class="fas fa-tasks"></i><br>
+                            <small>Extract Actions</small>
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-success w-100 mb-2" onclick="draftReply({{ email.id }})">
+                            <i class="fas fa-reply"></i><br>
+                            <small>Draft Reply</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="{{ url_for('inbox') }}" class="btn btn-outline-primary">
+                <i class="fas fa-arrow-left"></i> Back to Inbox
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

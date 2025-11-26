@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1",
+    "from": "manager@company.com",
+    "to": "user@example.com",
+    "subject": "Sprint Planning Tomorrow",
+    "body": "Please prepare estimates for the next sprint. Meeting at 10 AM.",
+    "timestamp": "2025-11-24T09:00:00"
+  },
+  {
+    "id": "2",
+    "from": "it@company.com",
+    "to": "user@example.com",
+    "subject": "Server Downtime",
+    "body": "Scheduled downtime tonight from 11 PM to 2 AM. All services unavailable during this time.",
+    "timestamp": "2025-11-25T08:00:00"
+  }
+]
