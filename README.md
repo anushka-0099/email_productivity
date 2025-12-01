@@ -9,6 +9,21 @@ Auto-drafting replies
 
 Chat-based inbox interaction
 
+## Steps to reproduce
+git clone https://github.com/anushka-0099/email_productivity.git 
+
+cd email_productivity 
+
+python -m venv venv 
+
+venv\Scripts\activate 
+
+pip install -r requirements.txt 
+
+copy .env.example .env 
+
+python app.py
+
 ## Challenges faced and overcomed-
 AI Response Consistency: Solved with constrained prompts and validation, added various checks to check whether api is connected or not. 
 
